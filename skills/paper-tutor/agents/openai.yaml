@@ -1,0 +1,4 @@
+interface:
+  display_name: "论文精读与深度教学"
+  short_description: "逐章讲解后用苏格拉底式追问引导思考，配合 Python 验证和离线 HTML 讲义"
+  default_prompt: "请用 $paper-tutor 带我从零精读这篇论文，先讲每章的问题和动机，每个知识点讲完后用一个问题引导我思考，适合时用 Python 验证，最后生成本地 HTML 讲义。"

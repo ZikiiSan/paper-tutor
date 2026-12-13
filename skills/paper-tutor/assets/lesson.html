@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}} · 论文精读</title>
+<style>
+:root {
+  --paper:#fcfbf7; --ink:#1c302e; --muted:#526761; --line:#d5dfd9;
+  --teal:#08675b; --rust:#93411f; --mint:#edf5f0; --sand:#faf0e6;
+  --serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+* { box-sizing:border-box }
+body {
+  margin:0; background:var(--paper); color:var(--ink);
+  font:1rem/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+  line-break:strict; overflow-wrap:anywhere;
+}
+a { color:var(--teal); text-underline-offset:.22em; text-decoration-thickness:1px }
+a:hover { text-decoration-thickness:2px }
+:focus-visible { outline:3px solid var(--rust); outline-offset:3px }
+[id] { scroll-margin-top:1.5rem }
+.pt-skip { position:absolute; left:1rem; top:-8rem; background:white; padding:.5rem; z-index:2 }
+.pt-skip:focus { top:1rem }
+.pt-page { width:min(92%,72rem); margin:auto }
+.pt-mast { display:flex; align-items:center; gap:.7rem; margin:2rem 0 2.5rem; font-size:.9rem; font-weight:650; letter-spacing:.18em; color:var(--teal) }
+.pt-mast::after { content:""; flex:1; border-top:1px solid var(--line); margin-left:.6rem }
+.pt-layout {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,3.4fr);
+  grid-template-areas:"toc intro" "toc text"; column-gap:clamp(2rem,5vw,5rem); align-items:start;
+}
+.pt-intro { grid-area:intro }
+.pt-nav { grid-area:toc; position:sticky; top:1.5rem; max-height:calc(100vh - 3rem); overflow:auto; padding:.3rem .5rem .7rem .3rem }
+.pt-nav h2 { color:var(--muted); font-family:inherit; font-weight:600; font-size:.87rem; line-height:1.5; letter-spacing:.16em; margin:0 0 .75rem }
+.pt-nav ol { margin:0; padding:0; list-style:none; counter-reset:entry }
+.pt-nav li { counter-increment:entry; border-top:1px solid var(--line) }
+.pt-nav a { display:flex; align-items:baseline; gap:.7rem; padding:.8rem .2rem; color:var(--muted); text-decoration:none; font-size:.92rem; line-height:1.5 }
+.pt-nav a::before { content:counter(entry,decimal-leading-zero); color:var(--teal); font: .79rem var(--mono) }
+.pt-nav a:hover,.pt-nav a[aria-current] { color:var(--teal); background:var(--mint) }
+.pt-nav a[aria-current] { font-weight:650 }
+h1,h2,h3,h4 { line-height:1.45; text-wrap:pretty }
+h1,h2 { font-family:var(--serif) }
+h1 { margin:0; font-size:clamp(1.9rem,4vw,3rem); line-height:1.3; letter-spacing:.012em }
+.pt-source { color:var(--muted); margin:.9rem 0; font-size:.92rem; line-height:1.65 }
+.pt-lead { border-left:3px solid var(--teal); padding-left:1.1em; margin:1.5rem 0 0; font-size:clamp(1.05rem,1.8vw,1.22rem); line-height:1.8 }
+.pt-text { grid-area:text; min-width:0; font-size:clamp(1rem,1.5vw,1.09rem) }
+.pt-text h2 { border-top:1px solid var(--line); padding-top:1.15em; margin:1.8em 0 .75em; font-size:clamp(1.48rem,2.8vw,1.88rem) }
+.pt-text h2:target { color:var(--teal) }
+h3 { margin:1.75em 0 .55em; color:var(--teal); font-size:1.23em }
+h4 { margin:1.45em 0 .4em; font-size:1.07em }
+p,ul,ol,dl { margin:.85em 0 }
+ul,ol { padding-left:1.6em }
+li::marker { color:var(--teal) }
+li+li { margin-top:.38em }
+.pt-nav li+li { margin-top:0 }
+dt { margin-top:.8em; font-weight:650 }
+dd { margin:.2em 0 .6em 1.25em }
+blockquote,.note,.caution,details,.formula { padding:.9em 1.1em; margin:1.4em 0 }
+blockquote { border-left:3px solid var(--line); font-family:var(--serif); color:var(--muted) }
+.note { background:var(--mint); border-left:3px solid var(--teal) }
+.caution { background:var(--sand); border-left:3px solid var(--rust) }
+.caution strong,.caution h3 { color:var(--rust) }
+:is(blockquote,.note,.caution,details,li,td)>:first-child { margin-top:0 }
+:is(blockquote,.note,.caution,details,li,td)>:last-child { margin-bottom:0 }
+details { border:1px solid var(--line); border-radius:.35rem }
+summary { cursor:pointer; color:var(--teal); font-weight:600 }
+summary::marker { color:var(--teal) }
+summary:hover { text-decoration:underline; text-underline-offset:.22em }
+figure { margin:1.5em 0 }
+img,video,figure svg { display:block; margin-inline:auto; max-width:100%; height:auto }
+figcaption,caption { margin:.6em 0; color:var(--muted); font-size:.9em }
+.table-wrap,.formula,pre { max-width:100%; overflow:auto }
+.table-wrap { margin:1.4em 0 }
+table { width:100%; border-collapse:collapse; font-size:.9em; line-height:1.65; text-align:left; font-variant-numeric:tabular-nums }
+th,td { min-width:6.25em; padding:.75em .7em; vertical-align:top; border-bottom:1px solid var(--line) }
+th { background:var(--mint); color:var(--teal); font-weight:650 }
+td:first-child { font-weight:600 }
+tbody tr:nth-child(even) { background:#f5f6f2 }
+.formula { background:#f1f4f1; font-family:"Cambria Math","STIX Two Math",var(--serif); font-size:1.1em; text-align:center; white-space:nowrap }
+.formula math[display="block"] { width:max-content; margin:.3em auto }
+code,pre { font-family:var(--mono) }
+code { font-size:.9em; background:#eaf0eb; padding:.14em .3em; border-radius:.18em }
+pre { margin:.9em 0; padding:1em; font-size:.87em; line-height:1.65; white-space:pre; tab-size:4; color:#f4f9f5; background:#183733; border-radius:.3rem }
+pre code { background:transparent; padding:0; font-size:inherit }
+.experiment { border:1px solid var(--line); border-top:2px solid var(--teal); padding:1em 1.2em; border-radius:.35rem }
+.experiment figcaption { margin:0; color:var(--ink); font-weight:650; font-size:1em }
+.experiment details { padding:0; margin:.7em 0; border:0; font-size:.94em }
+.experiment .result-label { color:var(--muted); margin:.85em 0 .35em; font-size:.86em }
+.experiment .result { margin:0; background:var(--mint); color:var(--ink) }
+.pt-foot { border-top:1px solid var(--line); padding:1em 0 2em; margin-top:3em; font-size:.92rem; text-align:right }
+@media (max-width:55rem) {
+  .pt-page { width:90%; max-width:43rem }
+  .pt-layout { display:block }
+  .pt-mast { margin:1.25rem 0 1.7rem }
+  .pt-nav { margin:2rem 0 0; position:static; max-height:none; padding:.3rem }
+  .pt-nav h2 { margin-bottom:.5rem }
+  .pt-nav a { padding:.7rem .15rem }
+  .pt-text h2 { margin-top:1.4em; padding-top:.95em }
+  blockquote,.note,.caution,details,.experiment,.formula,pre { padding:.8em }
+}
+@page { margin:18mm }
+@media print {
+  :root { --ink:#111; --muted:#333; --teal:#13483e; --line:#aaa }
+  body { background:white }
+  .pt-page { width:100%; max-width:none }
+  .pt-layout { display:block }
+  .pt-nav,.pt-foot,.pt-skip { display:none }
+  .pt-mast { margin:0 0 1.5em }
+  h1 { font-size:22pt }
+  .pt-text,.pt-lead { font-size:11pt; line-height:1.6 }
+  .pt-text h2 { font-size:16pt; margin-top:1.2em; padding-top:.7em }
+  h1,h2,h3,h4,summary,caption { break-after:avoid }
+  p,li { orphans:3; widows:3 }
+  tr,.formula,img,figure svg { break-inside:avoid }
+  .table-wrap,.formula,pre { overflow:visible }
+  table { font-size:9pt }
+  th,td { min-width:0; padding:.4em }
+  pre,.formula { white-space:pre-wrap; overflow-wrap:anywhere; color:var(--ink); background:white; padding:.5em 0 }
+  .formula math[display="block"] { width:auto }
+  details::details-content { content-visibility:visible; display:block }
+}
+</style>
+</head>
+<body id="pt-top">
+<a class="pt-skip" href="#pt-text">跳到正文</a>
+<div class="pt-page">
+  <div class="pt-mast">
+    <svg aria-hidden="true" width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M15 6Q9 2 2 3v16q7-1 13 3 6-4 13-3V3Q21 2 15 6v16"/>
+      <path d="M6 8q3 0 6 1.5M6 12q3 0 6 1.5M18 9.5Q21 8 24 8M18 13.5Q21 12 24 12"/>
+    </svg>
+    论文精读
+  </div>
+  <main class="pt-layout">
+    <header class="pt-intro">
+      <h1>{{TITLE}}</h1>
+      <p class="pt-source">{{SOURCE}}</p>
+      <p class="pt-lead">{{LEAD}}</p>
+    </header>
+    <nav class="pt-nav" aria-labelledby="pt-toc">
+      <h2 id="pt-toc">讲义目录</h2>
+      {{TOC}}
+    </nav>
+    <article class="pt-text" id="pt-text" tabindex="-1">
+      {{BODY}}
+      <footer class="pt-foot"><a href="#pt-top">返回页首 ↑</a></footer>
+    </article>
+  </main>
+</div>
+<script>
+(() => {
+  const links = [...document.querySelectorAll('.pt-nav a')];
+  const titles = [...document.querySelectorAll('.pt-text h2[id]')];
+  let current;
+  function highlight() {
+    const selected = titles.filter(el => el.getBoundingClientRect().top <= 80).pop();
+    const next = selected && links.find(el => el.getAttribute('href') === '#' + selected.id);
+    if (next === current) return;
+    if (current) current.removeAttribute('aria-current');
+    if (next) next.setAttribute('aria-current', 'location');
+    current = next;
+  }
+  addEventListener('scroll', highlight, {passive:true});
+  addEventListener('resize', highlight);
+  highlight();
+
+  // Keep horizontally scrolling material keyboard-accessible.
+  for (const el of document.querySelectorAll('.table-wrap, pre, .formula')) {
+    if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
+  }
+  let folded = [];
+  addEventListener('beforeprint', () => {
+    for (const el of document.querySelectorAll('details:not([open])')) {
+      folded.push(el);
+      el.open = true;
+    }
+  });
+  addEventListener('afterprint', () => {
+    for (const el of folded) el.open = false;
+    folded = [];
+  });
+})();
+</script>
+</body>
+</html>
